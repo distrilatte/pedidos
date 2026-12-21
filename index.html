@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pedido Irpino</title><meta name="theme-color" content="#2E4BAE">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;700;800&display=swap">
+<style>
+:root{--b:#2E4BAE;--n:#1C2C66;--s:#4a5788;--l:#dfe3f0;--bg:#f4f6fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--n);font:16px/1.5 Manrope,system-ui,sans-serif}
+header{background:var(--b);color:#fff;padding:20px 18px 22px}.in,main{max-width:520px;margin:0 auto}
+.logo{font-family:'Cormorant Garamond',Georgia,serif;font-size:46px;line-height:.9;font-weight:600}
+.sub{font-size:13px;font-weight:700;opacity:.85;margin-top:4px}.hi{font-size:22px;font-weight:800;margin-top:14px;line-height:1.2}
+main{padding:16px}.card{background:#fff;border:1px solid var(--l);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px;font-weight:800}
+.prod{display:flex;align-items:center;gap:12px}
+.ph{width:60px;height:60px;border-radius:12px;flex:none;background:radial-gradient(circle at 35% 35%,#fff,#e9eefb 60%,#c9d4f3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;color:var(--b);font-size:17px;font-weight:600;border:1px solid var(--l)}
+.prod b{display:block}.prod small{color:var(--s);font-size:13px}
+.qty{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 8px}
+.qty button{width:52px;height:52px;border-radius:50%;border:0;background:var(--b);color:#fff;font:800 26px/1 Manrope,sans-serif;cursor:pointer}
+.qty input{width:96px;text-align:center;font:800 34px Manrope,sans-serif;color:var(--n);border:0;border-bottom:2px solid var(--l);background:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--l);background:#fff;color:var(--n);font:700 15px Manrope,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}
+#dias{justify-content:flex-start}
+input[type=date],textarea{width:100%;font:16px Manrope,sans-serif;color:var(--n);background:var(--bg);border:1.5px solid var(--l);border-radius:12px;padding:11px 12px;margin-top:10px}
+textarea{min-height:60px;resize:vertical;margin-top:0}
+.big{width:100%;min-height:58px;border:0;border-radius:14px;background:var(--b);color:#fff;font:800 18px Manrope,sans-serif;cursor:pointer;margin-top:4px}
+.big:disabled{opacity:.5}.ghost{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--b);background:#fff;color:var(--b);font:700 15px Manrope,sans-serif;cursor:pointer}
+.done{text-align:center;padding:26px 16px}.tick{width:84px;height:84px;border-radius:50%;background:var(--b);color:#fff;font-size:46px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.done b{font-size:22px;display:block}.muted{color:var(--s);font-size:14px}.err{color:#b3261e;font-weight:700}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--l)}.row:first-child{border-top:0}
+.pill{font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;background:#FFE58A;white-space:nowrap;align-self:center}
+[hidden]{display:none!important}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f2b233;outline-offset:2px}
+</style></head><body>
+<header><div class="in"><div class="logo">irpino</div><div class="sub">Queso cottage · pedidos</div><div class="hi" id="hola"></div></div></header>
+<main>
+<section id="malo" class="card" hidden><p>Este enlace no corresponde a ningún comercio. Pedile a tu distribuidor tu enlace personal.</p></section>
+<div id="todo" hidden>
+<form id="form" class="card">
+  <h2>¿Cuántas unidades querés?</h2>
+  <div class="prod"><div class="ph">irpino</div><div><b>Queso cottage 200 g</b><small>Unidades (potes)</small></div></div>
+  <div class="qty"><button type="button" id="menos" aria-label="Menos">–</button><input id="cant" type="number" inputmode="numeric" min="1" value="12" aria-label="Unidades"><button type="button" id="mas" aria-label="Más">+</button></div>
+  <div class="chips" id="rapido"></div>
+  <h2 style="margin-top:18px">¿Para cuándo?</h2>
+  <div class="chips" id="dias"></div>
+  <input type="date" id="fecha" hidden aria-label="Elegir fecha">
+  <h2 style="margin-top:18px">Nota <span class="muted">(opcional)</span></h2>
+  <textarea id="nota" maxlength="300" placeholder="Ej.: pasar después de las 16"></textarea>
+  <p class="err" id="err" hidden></p>
+  <button class="big" id="enviar" style="margin-top:16px">Enviar pedido</button>
+</form>
+<section class="card done" id="ok" hidden><div class="tick">✓</div><b>¡Pedido recibido!</b><p class="muted" id="okTxt"></p><button class="ghost" id="otro">Hacer otro pedido</button></section>
+<section class="card"><h2>Mis últimos pedidos</h2><div id="mios"></div></section>
+<p class="muted" style="text-align:center">Tip: guardá esta página en la pantalla de inicio de tu celular para pedir en un toque.</p>
+</div></main>
+<script>
+const FORM="https://docs.google.com/forms/d/e/1FAIpQLSc988bPfoFdM_Op2MMqgEaCoUIZR2IYjPXbmihJwQH7pbTeag/formResponse";
+const cod=new URLSearchParams(location.search).get("c")||"";
+const KEY="irpino-pedidos-"+cod;
+const hist=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}};
+let nom="";try{nom=decodeURIComponent(escape(atob(cod.replace(/-/g,"+").replace(/_/g,"/")))).trim().slice(0,80)}catch(e){}
+const D={c:cod,nombre:nom,ok:!!nom,ultimos:hist()};
+const google={script:{run:{withSuccessHandler(f){this.s=f;return this},withFailureHandler(f){this.f=f;return this},
+ enviarPedido(p){const b=new URLSearchParams({"entry.930351944":D.nombre,"entry.558799454":String(p.unidades),"entry.1870275199":p.nota||""});if(p.entrega)b.set("entry.1689858930",p.entrega);
+  const s=this.s,f=this.f;fetch(FORM,{method:"POST",mode:"no-cors",body:b}).then(()=>{const d=new Date(),pad=n=>String(n).padStart(2,"0");
+   const l=[{cuando:pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes()),unidades:String(p.unidades),dia:p.entrega?p.entrega.split("-").reverse().join("/"):""},...hist()].slice(0,5);
+   try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}s(l)}).catch(()=>f())}}}};
+const $=i=>document.getElementById(i);
+const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const mas=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let entrega=ymd(mas(1));
+function dias(){const o=[[ymd(mas(1)),"Mañana"],[ymd(mas(2)),DIAS[mas(2).getDay()]],["","Sin apuro"],["otro","Otro día"]];
+ const otro=!o.slice(0,3).some(x=>x[0]===entrega);
+ $("dias").innerHTML=o.map(x=>'<button type="button" class="chip" data-d="'+x[0]+'" aria-pressed="'+(x[0]==="otro"?otro:x[0]===entrega)+'">'+esc(x[1][0].toUpperCase()+x[1].slice(1))+'</button>').join("");
+ $("fecha").hidden=!otro;if(otro)$("fecha").value=entrega}
+$("dias").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;entrega=b.dataset.d==="otro"?ymd(mas(3)):b.dataset.d;dias()};
+$("fecha").min=ymd(new Date());$("fecha").onchange=()=>{if($("fecha").value)entrega=$("fecha").value};
+$("rapido").innerHTML=[6,12,24,48].map(n=>'<button type="button" class="chip" data-n="'+n+'">'+n+'</button>').join("");
+function marcar(){const v=+$("cant").value;document.querySelectorAll("[data-n]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===v))}
+$("rapido").onclick=e=>{const b=e.target.closest("[data-n]");if(b){$("cant").value=b.dataset.n;marcar()}};
+$("menos").onclick=()=>{$("cant").value=Math.max(1,(+$("cant").value||1)-1);marcar()};
+$("mas").onclick=()=>{$("cant").value=(+$("cant").value||0)+1;marcar()};$("cant").oninput=marcar;
+function mios(l){$("mios").innerHTML=l.length?l.map(p=>'<div class="row"><div><b>'+esc(p.unidades)+' unidades</b><br><span class="muted">Pedido '+esc(p.cuando.slice(0,16))+(p.dia?' · entrega '+esc(p.dia):'')+'</span></div><span class="pill">Recibido</span></div>').join(""):'<p class="muted">Todavía no hiciste pedidos.</p>'}
+$("form").onsubmit=e=>{e.preventDefault();const u=parseInt($("cant").value,10);
+ if(!(u>0)){$("err").hidden=false;$("err").textContent="Poné cuántas unidades querés.";return}
+ $("enviar").disabled=true;$("enviar").textContent="Enviando…";$("err").hidden=true;
+ google.script.run.withSuccessHandler(l=>{$("form").hidden=true;$("ok").hidden=false;
+   const f=entrega?new Date(entrega+"T12:00"):null;$("okTxt").textContent=u+" unidades"+(f?" · entrega "+DIAS[f.getDay()]+" "+f.getDate()+"/"+(f.getMonth()+1):"")+". Te confirmamos por WhatsApp.";
+   mios(l);$("enviar").disabled=false;$("enviar").textContent="Enviar pedido";$("nota").value=""})
+ .withFailureHandler(()=>{$("err").hidden=false;$("err").textContent="No se pudo enviar. Probá de nuevo en un momento.";$("enviar").disabled=false;$("enviar").textContent="Enviar pedido"})
+ .enviarPedido({c:D.c,unidades:u,entrega,nota:$("nota").value.trim()})};
+$("otro").onclick=()=>{$("ok").hidden=true;$("form").hidden=false};
+if(D.ok){$("hola").textContent="Hola, "+D.nombre;$("todo").hidden=false;dias();marcar();mios(D.ultimos)}else{$("hola").textContent="Pedido Irpino";$("malo").hidden=false}
+</script></body></html>
